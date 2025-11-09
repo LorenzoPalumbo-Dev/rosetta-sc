@@ -1,9 +1,10 @@
 {
   "contract_name": "auction",
-  "address": "0x4542525b12A7E0C9E34b5677C3d4009F89b07D22",
-  "transaction_hash": "0x0cc6bfb3c1c8669f2c483bc1f6adef9b3a771103524e3d3ee3674cba309a1651",
-  "network": "sepolia",
-  "deployed_at": 1760798989.521423,
+  "address": "0x17e91224c30c5b0B13ba2ef1E84FE880Cb902352",
+  "transaction_hash": "0x12faf1dd61bfb1e2d48c30632fe00f9ec09ff0e65b03cbc7124830e3d8045162",
+  "network": "localhost",
+  "deployed_at": 1762420935.0244043,
+  "size_in_bytes": 6290,
   "abi": [
     {
       "inputs": [

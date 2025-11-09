@@ -1,9 +1,10 @@
 {
   "contract_name": "storage",
-  "address": "0xCAfb619df2f5D2629C59e20C351d129025cE6ED1",
-  "transaction_hash": "0x2123f2a147b3209b3978207f96d4b15f45f54c92d10941a0ec8b5e4a48ce6e99",
-  "network": "sepolia",
-  "deployed_at": 1760736035.6014311,
+  "address": "0x47AFf4EbA9820a24E5A383B1bE3f226bEFAe148A",
+  "transaction_hash": "0x37695ef8c15aace16741a6d4c713f83c18d98115822d400211cfc7b283e43bce",
+  "network": "localhost",
+  "deployed_at": 1762422228.6137016,
+  "size_in_bytes": 1864,
   "abi": [
     {
       "inputs": [],
