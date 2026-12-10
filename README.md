@@ -1,157 +1,75 @@
-# Extendable toolchain for smart contract traces
+# Rosetta SC — Multi-chain smart contract toolchain
 
-This project brings together three **smart contract toolchains** — **Solana**, **Tezos**, and **Ethereum (EVM)** — into a single interface.
-It’s designed to let you **experiment, compile, deploy, and interact** with smart contracts all in one place.
+One interface to **compile, deploy and run the same smart contract scenarios on Solana, Ethereum (EVM), Tezos and Cardano**, and compare what they cost.
 
----
+Built during a research internship at the **University of Cagliari** (2025). It is the project behind my BSc thesis on smart contracts and decentralized applications.
 
-## Contents
-
-* **Solana** (`Solana_module/solana_module`)
-
-  * Anchor program compilation and deployment
-  * Automatic and interactive data insertion
-  * Solana wallet management (Devnet/Testnet/Mainnet)
-* **Tezos** (`Tezos_module/` + wrapper in `Tezos_module/tezos_module`)
-
-  * SmartPy compilation, origination, and entrypoint calls
-  * CSV-based execution traces
-  * Tezos wallet management (Ghostnet)
-* **Ethereum (EVM)** (`ethereum_module/`)
-
-  * Compilation via `py-solc-x` and deployment using `web3.py`
-  * ABI interaction, meta-transactions
-  * EVM wallet management
-* **Backend Flask** (`flask_backend.py`) and **Streamlit UI** (`pages/*.py`, `Rosetta_SC.py`)
-
-The repository is optimized for **Windows + WSL (Ubuntu)**.
-If you’re using native macOS or Linux, everything works nearly the same.
+![Component diagram](Solana_module/images/component_diagram.png)
 
 ---
 
-## Prerequisites
+## What it does
 
-Before running the app, make sure you meet the following requirements.
-All dependencies must be installed **inside your WSL Ubuntu virtual environment**.
+- **One trace, four blockchains.** Execution scenarios are written once in a unified JSON trace format ([`traces_guide/`](traces_guide/README.md)). The toolchain replays them on every enabled chain.
+- **Cost and size comparison.** For every transaction it records fees and size in bytes. The scripts in [`cartella_grafici/`](cartella_grafici/) turn the results into the comparison charts used in the thesis.
+- **Full contract lifecycle per chain.** Upload, compile, deploy, call functions interactively, run automated traces.
+- **Web UI.** Streamlit front end (`Rosetta_SC.py`, `pages/`) on top of a Flask backend (`flask_backend.py`) that drives the chain modules.
 
-### General
+| Chain | Contracts | Tooling |
+|---|---|---|
+| **Solana** | Rust programs with Anchor | Anchor CLI, `anchorpy` client generation, `solders`, `solana-py` |
+| **Ethereum / EVM** | Solidity (HTLC, auction, bet, vesting, …) | Hardhat, `py-solc-x`, `web3.py`, meta-transactions |
+| **Tezos** | SmartPy (19 contracts: escrow, vesting, HTLC, upgradable proxy, …) | SmartPy CLI, `pytezos`, Ghostnet |
+| **Cardano** | Plutus | Plutus scripts, Cardano Python utilities |
 
-* WSL Ubuntu (recommended 22.04+)
-* Python 3.12 with an active virtual environment
-* Core Python packages: `streamlit`, `flask`, `python-dotenv`
+## Architecture
 
----
+```
+Streamlit UI (Rosetta_SC.py, pages/*.py)
+        │  HTTP
+        ▼
+Flask backend (flask_backend.py)
+        │
+        ├── Solana_module    → Anchor build / deploy / client-gen / trace replay
+        ├── Ethereum_module  → solc compile / web3 deploy / interaction / meta-tx
+        ├── Tezos_module     → SmartPy compile / origination / entrypoint calls
+        └── Cardano_module   → Plutus scripts / transactions
+```
 
-### Solana
+## Quick start
 
-To compile and deploy Anchor programs and use the interactive tools:
+Tested on **Windows + WSL (Ubuntu 22.04)** with Python 3.12; it works the same on Linux and macOS.
 
-* Rust toolchain (`rustup` / `cargo`)
-* Node.js 18+ and npm
-* Solana CLI (configured for Devnet/Testnet/Mainnet)
-* Anchor CLI
-* Python packages: `anchorpy`, `solders`, `solana`, `toml`
-* Wallets in `Solana_module/solana_module/solana_wallets` (JSON keypairs)
-* Rust sources in `Solana_module/solana_module/anchor_module/anchor_programs`
-* Execution traces in `Solana_module/solana_module/anchor_module/execution_traces` (for automated runs)
+```bash
+python -m venv venv && source venv/bin/activate
+pip install streamlit flask python-dotenv          # core
+pip install -r Solana_module/solana_module/requirements.txt
+pip install web3 py-solc-x eth-account pytezos     # EVM + Tezos
 
-Note: For local testing, use `solana-test-validator` or Devnet with airdrop.
+python flask_backend.py          # terminal 1
+streamlit run Rosetta_SC.py      # terminal 2
+```
 
----
+Per-chain requirements (Rust, Solana and Anchor CLI, SmartPy CLI, a local Hardhat or Ganache node) are described in each module's README.
 
-### Tezos
+### Wallets
 
-To compile SmartPy contracts, originate them, and interact on Ghostnet:
+**No wallets or keys are included in this repository.** Put your own **test** wallets in:
 
-* Python package: `pytezos`
-* SmartPy CLI (required to compile SmartPy → Michelson)
-* Wallet in `Tezos_module/tezos_module/tezos_wallets/wallet.json`
-* CSV traces in `Tezos_module/toolchain/execution_traces/*.csv` (for trace execution)
+| Chain | Folder |
+|---|---|
+| Solana | `Solana_module/solana_module/solana_wallets/*.json` |
+| Ethereum | `Ethereum_module/ethereum_wallets/*.json` |
+| Tezos | `Tezos_module/tezos_module/tezos_wallets/wallet.json` |
+| Cardano | `Cardano_module/cardano_module/wallets/` |
 
----
+These folders are ignored by git. Use devnet/testnet funds only.
 
-### Ethereum (EVM)
+## Team
 
-For compilation, deployment, and interaction:
+Team project for a University of Cagliari internship:
 
-* Python packages: `web3`, `py-solc-x`, `eth-account`
-* Local node: Ganache CLI or Hardhat node
-* (Optional for testnet/mainnet): environment variable `INFURA_PROJECT_ID`
-* Recommended compiler: `solc` 0.8.18 via `py-solc-x`
-* Contracts in `ethereum_module/hardhat_module/contracts/*.sol`
-* Artifacts and deployments in their respective folders
-* Wallets in `ethereum_module/ethereum_wallets/*.json`
+- **Lorenzo Palumbo** — Solana and Tezos modules, Flask backend, integration into the unified UI
+- **Mauro Piras** ([@armadillo20](https://github.com/armadillo20)) — Ethereum/EVM module, Solana module
 
-If any Python dependencies are missing, install them in your venv.
-For Solana/Anchor, follow the official CLI installation guides.
-
----
-
-## Running the Application
-
-Open **two terminal windows (or tabs)** with your venv activated:
-
-1. Start Flask backend:
-   `python flask_backend.py`
-
-2. Start Streamlit UI:
-   `streamlit run Rosetta_SC.py`
-
-3. Click the link displayed in the terminal to open the web interface.
-
----
-
-## Using the Toolchains
-
-### Solana
-
-* Add your wallets: `Solana_module/solana_module/solana_wallets/*.json`
-* Add your programs: `Solana_module/solana_module/anchor_module/anchor_programs`
-* Add trace files: `Solana_module/solana_module/anchor_module/execution_traces/*.json`
-
-Check exact dependencies in:
-
-* `Solana_module/solana_module/requirements.txt`
-* `Solana_module/solana_module/anchor_module/requirements.txt`
-
-From the **Solana menu**:
-
-* **Upload** → upload a `.rs` file
-* **Compile & Deploy** → compile + deploy to Devnet/Testnet/Mainnet
-* **Interactive Data Insertion** → send on-chain instructions with parameters
-* **Execution Traces** → run automatic sequences from JSON
-
----
-
-### Tezos
-
-* Contracts: `Tezos_module/contracts/<ContractName>/<ContractName>.py`
-* Wallet: `Tezos_module/tezos_module/tezos_wallets/wallet.json`
-* Traces: `Tezos_module/toolchain/execution_traces/*.csv`
-
-From the **Tezos menu**:
-
-* **Compile** → run SmartPy compiler and generate Michelson
-* **Deploy** → originate contract on Ghostnet
-* **Interact** → call entrypoints with parameters
-* **Execute Trace** → run a full CSV-defined sequence
-
----
-
-### Ethereum
-
-* Contracts: `ethereum_module/hardhat_module/contracts/*.sol`
-* Artifacts: `ethereum_module/hardhat_module/artifacts/*.json`
-* Deployments: `ethereum_module/hardhat_module/deployments/*.json`
-* Wallets: `ethereum_module/ethereum_wallets/*.json`
-
-From the **Ethereum menu**:
-
-* **Manage Wallets** → view addresses and balances
-* **Upload new contract** → upload `.sol` files
-* **Compile & Deploy** → compile via `py-solc-x` and deploy to localhost/Sepolia/Goerli/Mainnet
-* **Interactive** → call contract functions (view or transaction)
-
----
-
-Enjoy experimenting with multi-chain smart contracts in one unified environment 🚀
+Commit history is preserved from the original team repository.

@@ -16,3 +16,20 @@ __pycache__/
 # File di sistema
 .DS_Store
 Thumbs.db
+
+# Secrets and local wallets (never commit keys, even test ones)
+*.env
+**/solana_wallets/
+**/ethereum_wallets/
+**/tezos_wallets/
+Cardano_module/cardano_module/wallets/*
+!Cardano_module/cardano_module/wallets/README.md
+
+# Build output and dependencies
+node_modules/
+target/
+.anchor/
+.anchor_files/
+*Zone.Identifier
+tmp_*
+.vscode/
